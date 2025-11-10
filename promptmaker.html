@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prompt Maker by PNF7</title>
+  <style>
+    :root{
+      --bg:#0b0c10; --panel:#12141a; --muted:#9aa3b2; --text:#e8ecf1; --brand:#7d4cff; --brand2:#ff3b3b;
+      --ok:#17c964; --warn:#f5a524; --danger:#f31260; --card:#151823; --border:#2a2f3a;
+    }
+    html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#0f1117);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);}
+    header{display:flex;align-items:center;gap:.75rem;padding:14px 18px;border-bottom:1px solid var(--border);backdrop-filter:blur(6px);position:sticky;top:0;z-index:5;background:#0f1117d9}
+    .logo{width:28px;height:28px;border-radius:50%;background: radial-gradient(100% 100% at 30% 30%, #ff7a7a 0%, #ff3b3b 55%, #a00000 100%);display:grid;place-items:center;color:#fff;font-weight:800}
+    .title{font-weight:700}
+    .subtitle{color:var(--muted);font-size:.9rem}
+    .container{max-width:1100px;margin:16px auto;padding:0 16px}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap}
+    .tab-btn{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:10px 12px;border-radius:10px;cursor:pointer;transition:.2s;font-weight:600}
+    .tab-btn[aria-selected="true"]{background:linear-gradient(180deg,#181d28,#121620);border-color:#3a4150;box-shadow:inset 0 0 0 2px #2b3140}
+    .gr{display:grid;gap:12px}
+    .grid-2{grid-template-columns:1fr 1fr}
+    .grid-3{grid-template-columns:repeat(3,1fr)}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
+    label{font-size:.9rem;color:var(--muted)}
+    input[type="text"], input[type="number"], textarea, select{width:100%;background:#0d1117;border:1px solid #222838;border-radius:10px;color:var(--text);padding:10px 12px;outline:none;box-sizing:border-box}
+    textarea{min-height:120px;resize:vertical}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{background:#1a2030;border:1px solid #2a3040;color:var(--text);padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700}
+    .btn.brand{background:linear-gradient(180deg,#6a54ff,#5a3cff);border-color:#4a34d0}
+    .btn.green{background:#113321;border-color:#134c2e}
+    .btn.red{background:#331414;border-color:#4c1b1b}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .list{background:#0d1117;border:1px solid #222838;border-radius:10px;padding:8px;max-height:240px;overflow:auto}
+    .list div{padding:8px;border-radius:8px;cursor:pointer}
+    .list div:hover{background:#151a22}
+    .hint{color:var(--muted);font-size:.85rem}
+    .kpi{display:flex;gap:10px;align-items:center}
+    .kpi b{font-size:1.15rem}
+    a{color:#8ab4ff}
+    footer{color:var(--muted);font-size:.85rem;text-align:center;padding:24px 0}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .hidden{display:none !important}
+    .linklike{color:#8ab4ff;cursor:pointer}
+    .pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#151a22;border:1px solid #2a3040}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">P</div>
+    <div>
+      <div class="title">Prompt Maker</div>
+      <div class="subtitle">by PNF7</div>
+    </div>
+  </header>
+
+  <!-- Persistent Goal/Subject Bar -->
+  <div class="container" id="persistent-bar" style="position:sticky; top:58px; z-index:6; background:#0f1117d9; backdrop-filter:blur(6px); padding:10px 16px; border-bottom:1px solid #2a2f3a;">
+    <div class="row" style="flex-wrap:wrap; gap:14px;">
+      <div style="flex:1; min-width:240px;">
+        <label style="display:block; font-size:.85rem; color:var(--muted);">Goal / topic1</label>
+        <input type="text" id="goal" />
+      </div>
+      <div style="flex:1; min-width:240px;">
+        <label style="display:block; font-size:.85rem; color:var(--muted);">Subject/Object / topic2</label>
+        <input type="text" id="subject" />
+      </div>
+      <button class="btn" id="clearSubject">Clear</button>
+    </div>
+  </div>
+
+
+  <div class="container">
+    <div role="tablist" aria-label="Prompt Maker Tabs" class="tabs" id="tabs">
+      <button class="tab-btn" data-tab="story" aria-selected="true">Story</button>
+      <button class="tab-btn" data-tab="prompt">Prompt</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
+      <button class="tab-btn" data-tab="scanner">Scanner</button>
+      <button class="tab-btn" data-tab="about">About</button>
+    </div>
+
+    <!-- STORY TAB -->
+    <section id="tab-story" class="tab card" role="tabpanel">
+      <div class="gr grid-2">
+        <div>
+          <label>Story</label>
+          <textarea id="story"></textarea>
+          <div class="row">
+            <button class="btn" id="loadStoryBtn">Load Story (file)</button>
+            <button class="btn" id="saveStoryBtn">Save Story</button>
+          </div>
+        </div>
+        <div>
+          <div class="two-col">
+            <div>
+              <label>Top-K words (excl. blacklist)</label>
+              <div class="list" id="topWords"></div>
+              <div class="hint">Click first item → <b>Subject/Object</b>, second click → <b>Goal</b>. Or use the button below.</div>
+              <button class="btn" id="takeTop2">Take top 2 for topic1 & topic2</button>
+            </div>
+            <div>
+              <label>Blacklist</label>
+              <div class="row">
+                <input type="text" id="blacklistEntry" placeholder="word to blacklist"/>
+                <button class="btn" id="addBlacklist">Add</button>
+              </div>
+              <div class="list" id="blacklistList"></div>
+              <div class="row">
+                <button class="btn" id="removeBlacklist">Remove selected</button>
+                <button class="btn" id="saveBlacklist">Save blacklist</button>
+                <button class="btn" id="loadBlacklistBtn">Load blacklist</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROMPT TAB -->
+    <section id="tab-prompt" class="tab card hidden" role="tabpanel">
+      <div class="gr grid-2" style="overflow:hidden;">
+        <div class="gr">
+          <div>
+            <label>Sector</label>
+            <select id="sector"></select>
+          </div>
+          <div class="row">
+            <label for="enableGuard">Guardrails</label>
+            <input type="checkbox" id="enableGuard" />
+            <select id="guardrail" disabled></select>
+          </div>
+          <div>
+            <label>Popular Transforms</label>
+            <select id="popularTransform"></select>
+            <div class="hint">Selecting adds it to the list below.</div>
+          </div>
+          <div>
+            <label>Transforms (appended)</label>
+            <textarea id="transforms" placeholder="e.g. effort -> price" style="resize:vertical;"></textarea>
+            <div class="row">
+              <button class="btn" id="clearTransforms">Clear Transforms</button>
+            </div>
+          </div>
+        </div>
+        <div class="gr">
+          <div>
+            <label>Causal plane</label>
+            <select id="causal"></select>
+          </div>
+          <div>
+            <label>Abstraction level</label>
+            <input type="number" id="abstraction" min="0" max="10" step="1" value="0"/>
+          </div>
+          <div class="row">
+            <button class="btn brand" id="generatePrompt">Generate Prompt</button>
+            <button class="btn" id="downloadLog">Download Prompt Log</button>
+          </div>
+          <div class="kpi"><b>Saved log path:</b> <span id="logHint" class="hint">(download as file)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="tab card hidden" role="tabpanel">
+      <div class="gr grid-2">
+        <div class="gr">
+          <label>Load Config (topics, guardrails, transforms, causal diagrams)</label>
+          <input type="file" id="loadConfig" accept=".txt,.csv,.conf,.cfg"/>
+          <div class="hint">File format: lines like <code>topic,AI</code>, <code>guardrail,upper</code>, <code>transform,effort -> price</code>, <code>causaldiagram,standard</code>.</div>
+        </div>
+        <div class="gr">
+          <label>Load sutsil quantities (for Scanner)</label>
+          <input type="file" id="loadSutsil" accept=".txt"/>
+          <div class="hint">One quantity per line.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCANNER TAB -->
+    <section id="tab-scanner" class="tab card hidden" role="tabpanel">
+      <div class="gr grid-2">
+        <div class="gr">
+          <div class="row">
+            <input type="checkbox" id="physicalToggle" />
+            <label for="physicalToggle">Physical object/process</label>
+          </div>
+          <div class="two-col">
+            <div>
+              <label>Left</label>
+              <input type="text" id="scanLeft" />
+            </div>
+            <div>
+              <label>Right</label>
+              <input type="text" id="scanRight" />
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn green" id="seedSutsil">Seed with Sutton Silver quantities</button>
+            <button class="btn" id="reseed">Reseed RNG</button>
+          </div>
+          <div class="row">
+            <button class="btn" id="addTransform">Add scanned Transform</button>
+            <button class="btn" id="removeTransform">Remove selected</button>
+            <button class="btn" id="clearAllTransforms">Clear all Transforms</button>
+          </div>
+        </div>
+        <div>
+          <label>Scanned Transforms</label>
+          <div class="list" id="scannedList"></div>
+          <div class="hint">Click an item to append it into the Prompt → Transforms box.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT TAB -->
+    <section id="tab-about" class="tab card hidden" role="tabpanel">
+      <div class="gr">
+        <div>
+          <label>Background</label>
+          <textarea id="background"></textarea>
+          <div class="hint">Edit the background text that will be included in generated prompts.</div>
+        </div>
+      </div>
+      <p>This web version mirrors the WinForms PromptMaker behavior in the browser (no frameworks). Files are handled via uploads/downloads and app state persists in <code>localStorage</code>.</p>
+      <ul>
+        <li>Click words in Top-K to quickly fill <b>Subject/Object</b> then <b>Goal</b>.</li>
+        <li>Use <b>Generate Prompt</b> to append a timestamped entry to the in-memory log and download when needed.</li>
+        <li>Scanner can randomly pick two sutsil quantities and plays tones with the Web Audio API.</li>
+      </ul>
+    </section>
+
+    <footer>© PNF7</footer>
+  </div>
+
+  <input type="file" id="hiddenFile" class="hidden" />
+
+  <script>
+  // --- Seeded defaults from user's files (embedded so it works offline) ---
+  const DEFAULT_STORY = `i ben op zoek naar een nieuwe locatie voor mijn kantoor\nhet kantoor moet in de buurt van een trein station zijn\nhet kantoor moet ook in de buurt van een snelweg zijn\nde huur van het kantoor moet niet hoger dan 800 euro zijn\n\nde oppervlakte van het kantoor moet minimaal 80 m2 zijn`;
+
+  const DEFAULT_BACKGROUND = `This app is universal in the sense that it can generate transform-based prompts for any situation.\nUse it in an exploratory way, like a climbing plant that explores its surroundings.\nFirst give a story, then use the scanner to generate transforms.\nThe prompts can subsequently inserted into a code generator to generate program code.\n\nThe generated programs must make use of convergence and must minimize surprise!\nThis behavior is like a homeostat.\n\nBelief -> test in outer/real world -> update Belief`;
+
+  const DEFAULT_BLACKLIST = [
+    "2","a","am","and","as","be","ben","dan","dat","de","do","een","en","er","for","from","go","has","have","her","het","his","i","in","is","it","je","kan","met","my","of","om","on","op","or","per","she","te","that","the","this","to","van","with","you","zijn"
+  ];
+
+  const DEFAULT_CONFIG = {
+    topics:["housing","industry","services","government","arts","agriculture","transport","hospitality"],
+    guardrails:["upper","lower"],
+    transforms:[
+      "effort -> location","effort -> price","force -> orientation","force -> speed","productivity -> speed","effort -> productivity","effort -> health_metrics","effort -> climate_metrics","effort -> economic_indicators","energy -> accuracy","speed -> mass","effort -> orderedness","effort -> socialenergy","rule292 prio rule256"
+    ],
+    causaldiagrams:["standard","advanced"]
+  };
+
+  const DEFAULT_SUTSIL = [
+    "cost","error rates","hunger","productivity","health_metrics","climate_metrics","profit","sales","exam_results","success","visits","yields","stocks","likes","income","pleasure/pain","economic_indicators","accuracy","power","distance","speed","efficiency","energy_consumption"
+  ];
+
+  // --- State ---
+  const state = {
+    blacklist: new Set(JSON.parse(localStorage.getItem('pm_blacklist')||'[]')),
+    story: localStorage.getItem('pm_story') || DEFAULT_STORY,
+    background: localStorage.getItem('pm_background') || DEFAULT_BACKGROUND,
+    config: JSON.parse(localStorage.getItem('pm_config')||'null') || DEFAULT_CONFIG,
+    sutsil: JSON.parse(localStorage.getItem('pm_sutsil')||'null') || DEFAULT_SUTSIL,
+    transformsAppended: localStorage.getItem('pm_transforms') || '',
+    goal: localStorage.getItem('pm_goal') || '',
+    subject: localStorage.getItem('pm_subject') || '',
+    sector: localStorage.getItem('pm_sector') || '',
+    guardEnabled: JSON.parse(localStorage.getItem('pm_guardEnabled')||'false'),
+    guardrail: localStorage.getItem('pm_guardrail') || '',
+    causal: localStorage.getItem('pm_causal') || (DEFAULT_CONFIG.causaldiagrams[0] || ''),
+    abstraction: parseInt(localStorage.getItem('pm_abstraction')||'0',10),
+    log: localStorage.getItem('pm_log') || ''
+  };
+
+  // If blacklist was empty in storage, seed defaults
+  if(state.blacklist.size === 0){ DEFAULT_BLACKLIST.forEach(w=>state.blacklist.add(w)); }
+
+  // --- DOM helpers ---
+  const $ = sel=>document.querySelector(sel);
+  const $$ = sel=>Array.from(document.querySelectorAll(sel));
+
+  // --- Tabs ---
+  const switchTab = (name)=>{
+    $$('#tabs .tab-btn').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===name)));
+    $$('.tab').forEach(s=>s.classList.add('hidden'));
+    $('#tab-'+name).classList.remove('hidden');
+    // guard: require goal+subject before entering non-story tabs
+    if(['prompt','settings','scanner'].includes(name)){
+      if(!$('#goal').value || !$('#subject').value){
+        alert("Please fill 'Goal/topic1' and 'Subject/Object/topic2' (pick from Top‑K) before switching tabs.");
+        switchTab('story');
+      }
+    }
+  };
+  $$('#tabs .tab-btn').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
+
+  // --- Populate selects ---
+  function populateFromConfig(){
+    const sectorSel = $('#sector');
+    sectorSel.innerHTML = '<option value=""></option>' + state.config.topics.map(t=>`<option>${t}</option>`).join('');
+    sectorSel.value = state.sector;
+
+    const guardSel = $('#guardrail');
+    guardSel.innerHTML = '<option value=""></option>' + state.config.guardrails.map(g=>`<option>${g}</option>`).join('');
+    guardSel.value = state.guardrail;
+
+    const transSel = $('#popularTransform');
+    transSel.innerHTML = '<option value=""></option>' + state.config.transforms.map(t=>`<option>${t}</option>`).join('');
+
+    const causalSel = $('#causal');
+    causalSel.innerHTML = state.config.causaldiagrams.map(c=>`<option>${c}</option>`).join('');
+    if(state.causal) causalSel.value = state.causal;
+  }
+
+  // --- Renderers & persistence ---
+  function renderBlacklist(){
+    const cont = $('#blacklistList');
+    cont.innerHTML = '';
+    [...state.blacklist].sort().forEach(w=>{
+      const row = document.createElement('div');
+      row.textContent = w;
+      row.addEventListener('click',()=>{ row.classList.toggle('selected'); });
+      cont.appendChild(row);
+    });
+  }
+
+  function wordFreqTopK(text, k=10){
+    const map = new Map();
+    const re = /\b[\p{L}\p{N}']+\b/gu;
+    let m;
+    while((m = re.exec(text))){
+      const w = m[0].toLowerCase();
+      if(!state.blacklist.has(w)) map.set(w, (map.get(w)||0)+1);
+    }
+    return [...map.entries()].sort((a,b)=> b[1]-a[1] || a[0].localeCompare(b[0])).slice(0,k);
+  }
+
+  function renderTopK(){
+    const cont = $('#topWords');
+    cont.innerHTML = '';
+    const items = wordFreqTopK($('#story').value, 10);
+    items.forEach(({0:word,1:count})=>{
+      const div = document.createElement('div');
+      div.textContent = `${word} - ${count}`;
+      div.addEventListener('click', ()=>{
+        if(!$('#subject').value) $('#subject').value = word; else $('#goal').value = word;
+        persistInputs();
+      });
+      cont.appendChild(div);
+    });
+  }
+
+  function renderScanned(){
+    const list = $('#scannedList');
+    list.innerHTML = '';
+    (state.scanned||[]).forEach((t,i)=>{
+      const div = document.createElement('div');
+      div.textContent = t;
+      div.addEventListener('click',()=>{
+        $('#transforms').value += ( $('#transforms').value?"\n":"" ) + t;
+        state.transformsAppended = $('#transforms').value; persistInputs();
+      });
+      list.appendChild(div);
+    });
+  }
+
+  function persistInputs(){
+    state.story = $('#story').value; localStorage.setItem('pm_story', state.story);
+    state.background = $('#background').value; localStorage.setItem('pm_background', state.background);
+    state.transformsAppended = $('#transforms').value; localStorage.setItem('pm_transforms', state.transformsAppended);
+    state.goal = $('#goal').value; localStorage.setItem('pm_goal', state.goal);
+    state.subject = $('#subject').value; localStorage.setItem('pm_subject', state.subject);
+    state.sector = $('#sector').value; localStorage.setItem('pm_sector', state.sector);
+    state.guardEnabled = $('#enableGuard').checked; localStorage.setItem('pm_guardEnabled', JSON.stringify(state.guardEnabled));
+    state.guardrail = $('#guardrail').value; localStorage.setItem('pm_guardrail', state.guardrail);
+    state.causal = $('#causal').value; localStorage.setItem('pm_causal', state.causal);
+    state.abstraction = +$('#abstraction').value; localStorage.setItem('pm_abstraction', state.abstraction);
+    localStorage.setItem('pm_config', JSON.stringify(state.config));
+    localStorage.setItem('pm_sutsil', JSON.stringify(state.sutsil));
+    localStorage.setItem('pm_blacklist', JSON.stringify([...state.blacklist]));
+  }
+
+  // --- File helpers ---
+  function download(filename, text){
+    const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function handleSimpleFileLoad(cb){
+    const picker = $('#hiddenFile');
+    picker.onchange = e=>{
+      const f = e.target.files[0]; if(!f) return;
+      f.text().then(txt=>cb(txt));
+      picker.value='';
+    };
+    picker.click();
+  }
+
+  // --- WebAudio beep ---
+  let audioCtx = null, rng = Math;
+  function beep(freq=440, dur=0.4){
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.frequency.value = freq; o.type = 'sine';
+    const now = audioCtx.currentTime;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.4, now+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now+dur);
+    o.start(now); o.stop(now+dur);
+  }
+
+  function freqFromText(t){
+    if(!t) return 440; let h=0; for(let i=0;i<t.length;i++){ h = ((h<<5)-h) + t.charCodeAt(i); h|=0; }
+    const f = 200 + (Math.abs(h)%1800); return f;
+  }
+
+  // --- Build prompt ---
+  function buildPrompt(){
+    const lines = [];
+    lines.push('Story:'); lines.push($('#story').value.trim()); lines.push('');
+    lines.push($('#background').value.trim());
+    lines.push('Sector:'); lines.push($('#sector').value||''); lines.push('');
+    if($('#enableGuard').checked){ lines.push('Guardrails:'); lines.push($('#guardrail').value||''); lines.push(''); }
+    lines.push('Goal/topic1:'); lines.push($('#goal').value.trim());
+    lines.push('Subject/Object/topic2:'); lines.push($('#subject').value.trim()); lines.push('');
+    lines.push('Transforms:');
+    if($('#transforms').value.trim()) lines.push($('#transforms').value.trim());
+    lines.push('');
+    const causal = $('#causal').value; if(causal){ lines.push('Causal plane:'); lines.push(causal); lines.push(''); }
+    lines.push('Abstraction level:'); lines.push(String($('#abstraction').value||0)); lines.push('');
+    lines.push('End of prompt.');
+    return lines.join('\n');
+  }
+
+  function appendLogEntry(text){
+    const stamp = new Date().toISOString().replace('T',' ').slice(0,19);
+    const header = `----- ${stamp} -----\n`;
+    state.log += header + text + "\n\n";
+    localStorage.setItem('pm_log', state.log);
+    $('#logHint').textContent = 'In-memory; use Download to save as file.';
+  }
+
+  // --- Init UI values ---
+  $('#story').value = state.story; $('#background').value = state.background; $('#transforms').value = state.transformsAppended; $('#goal').value = state.goal; $('#subject').value = state.subject; $('#abstraction').value = state.abstraction;
+  $('#enableGuard').checked = state.guardEnabled; $('#guardrail').disabled = !state.guardEnabled;
+  populateFromConfig(); renderBlacklist(); renderTopK(); renderScanned();
+
+  // --- Events ---
+  $('#story').addEventListener('input', ()=>{ persistInputs(); renderTopK(); });
+  $('#background').addEventListener('input', persistInputs);
+  $('#goal').addEventListener('input', persistInputs);
+  $('#subject').addEventListener('input', persistInputs);
+  $('#abstraction').addEventListener('input', persistInputs);
+  $('#sector').addEventListener('change', persistInputs);
+  $('#guardrail').addEventListener('change', persistInputs);
+  $('#enableGuard').addEventListener('change', (e)=>{ $('#guardrail').disabled = !e.target.checked; persistInputs(); });
+  $('#popularTransform').addEventListener('change', (e)=>{
+    const val = e.target.value; if(!val) return; const area = $('#transforms'); area.value += (area.value?"\n":"") + val; persistInputs(); e.target.value='';
+  });
+  $('#clearTransforms').addEventListener('click', ()=>{ $('#transforms').value=''; persistInputs(); });
+  $('#clearSubject').addEventListener('click', ()=>{ $('#subject').value=''; $('#goal').value=''; persistInputs(); });
+
+  // Story I/O
+  $('#loadStoryBtn').addEventListener('click', ()=> handleSimpleFileLoad(txt=>{ $('#story').value = txt; persistInputs(); renderTopK(); alert('Story loaded.'); }));
+  $('#saveStoryBtn').addEventListener('click', ()=> download('PromptMakerStory.txt', $('#story').value));
+
+  // Blacklist controls
+  $('#addBlacklist').addEventListener('click', ()=>{ const w=$('#blacklistEntry').value.trim().toLowerCase(); if(!w) return; state.blacklist.add(w); $('#blacklistEntry').value=''; renderBlacklist(); renderTopK(); persistInputs(); });
+  $('#removeBlacklist').addEventListener('click', ()=>{
+    $$('#blacklistList .selected').forEach(div=>{ state.blacklist.delete(div.textContent.toLowerCase()); div.remove(); });
+    renderTopK(); persistInputs();
+  });
+  $('#saveBlacklist').addEventListener('click', ()=> download('PromptMakerBlacklist.txt', [...state.blacklist].sort().join('\n')));
+  $('#loadBlacklistBtn').addEventListener('click', ()=> handleSimpleFileLoad(txt=>{ txt.split(/\r?\n|,/).map(s=>s.trim()).filter(Boolean).forEach(w=>state.blacklist.add(w.toLowerCase())); renderBlacklist(); renderTopK(); persistInputs(); alert('Blacklist loaded.'); }));
+
+  // Config & sutsil loaders
+  $('#loadConfig').addEventListener('change', async (e)=>{
+    const f = e.target.files[0]; if(!f) return; const txt = await f.text();
+    const topics=[], guardrails=[], transforms=[], causaldiagrams=[];
+    txt.split(/\r?\n/).forEach(line=>{
+      const kv = line.split(','); if(kv.length<2) return; const key=kv[0].trim().toLowerCase(); const val=kv.slice(1).join(',').trim().replace(/^"|"$/g,'');
+      if(!val) return; if(key==='topic') topics.push(val); else if(key==='guardrail') guardrails.push(val); else if(key==='transform') transforms.push(val); else if(key==='causaldiagram') causaldiagrams.push(val);
+    });
+    state.config = { topics: topics.length?topics:state.config.topics, guardrails:guardrails.length?guardrails:state.config.guardrails, transforms:transforms.length?transforms:state.config.transforms, causaldiagrams:causaldiagrams.length?causaldiagrams:state.config.causaldiagrams };
+    populateFromConfig(); persistInputs(); alert('Config loaded.');
+  });
+
+  $('#loadSutsil').addEventListener('change', async (e)=>{
+    const f=e.target.files[0]; if(!f) return; const txt = await f.text();
+    state.sutsil = txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean); persistInputs(); alert('Sutsil loaded.');
+  });
+
+  // Scanner
+  state.scanned = JSON.parse(localStorage.getItem('pm_scanned')||'[]');
+  function pushScanned(rule){ state.scanned.push(rule); localStorage.setItem('pm_scanned', JSON.stringify(state.scanned)); renderScanned(); }
+
+  $('#addTransform').addEventListener('click', ()=>{
+    const l = $('#scanLeft').value.trim(); const r = $('#scanRight').value.trim(); if(!l||!r) return alert('Fill Left and Right first.');
+    pushScanned(`${l} -> ${r}`); $('#scanLeft').focus(); $('#scanLeft').select(); $('#scanRight').select();
+  });
+  $('#removeTransform').addEventListener('click', ()=>{
+    const list = $('#scannedList'); const sel = $$('#scannedList .selected')[0]; if(!sel) return alert('Select an item to remove.');
+    const idx = [...list.children].indexOf(sel); state.scanned.splice(idx,1); localStorage.setItem('pm_scanned', JSON.stringify(state.scanned)); renderScanned();
+  });
+  $('#clearAllTransforms').addEventListener('click', ()=>{ state.scanned = []; localStorage.setItem('pm_scanned', '[]'); renderScanned(); });
+
+  $('#scannedList').addEventListener('click', (e)=>{ if(e.target.classList.contains('selected')){ e.target.classList.remove('selected'); } else if(e.target.parentElement===e.currentTarget){ $$('#scannedList .selected').forEach(n=>n.classList.remove('selected')); e.target.classList.add('selected'); } });
+
+  $('#seedSutsil').addEventListener('click', async ()=>{
+    const pick = arr=>arr[Math.floor(Math.random()*arr.length)];
+    const left = pick(state.sutsil); const right = pick(state.sutsil);
+    $('#scanLeft').value = left; $('#scanRight').value = right;
+    // tiny pause for audio start on some browsers
+    setTimeout(()=>{ beep(freqFromText(left),0.45); setTimeout(()=>beep(freqFromText(right),0.45),120); }, 30);
+    pushScanned(`${left} -> ${right}`);
+  });
+
+  $('#reseed').addEventListener('click', ()=>{ rng = Math; alert('Random generator reseeded.'); });
+
+  // Take top 2
+  $('#takeTop2').addEventListener('click', ()=>{
+    const items = wordFreqTopK($('#story').value, 10); if(items.length<2) return alert('Not enough items in Top‑K.');
+    $('#goal').value = items[1][0]; $('#subject').value = items[0][0]; persistInputs();
+  });
+
+  // Generate Prompt & Download log
+  $('#generatePrompt').addEventListener('click', ()=>{
+    const txt = buildPrompt(); appendLogEntry(txt); alert('Prompt appended to in‑memory log. Use Download to save.');
+  });
+  $('#downloadLog').addEventListener('click', ()=>{ const name = 'PromptMakerLog.txt'; download(name, state.log || ''); });
+
+  // Initial guards
+  renderTopK();
+  </script>
+</body>
+</html>
